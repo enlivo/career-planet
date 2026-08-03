@@ -21,10 +21,13 @@ import {
   UploadCloud
 } from "lucide-react";
 
-// Initialize Supabase Client
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY || "";
-const supabase = createClient(supabaseUrl, supabaseKey);
+// Lazily initialize Supabase Client (avoids crashing during build-time prerendering)
+function getSupabase() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY;
+  if (!supabaseUrl || !supabaseKey) return null;
+  return createClient(supabaseUrl, supabaseKey);
+}
 
 export default function AdminPage() {
   // Auth State
@@ -107,16 +110,19 @@ export default function AdminPage() {
 
     try {
       let logoUrl = "";
+      const supabase = getSupabase();
 
       // 1. Upload Logo if selected
-      if (logoFile) {
+      if (logoFile && !supabase) {
+        alert("Logo upload isn't configured yet. Saving the job without a logo.");
+      } else if (logoFile && supabase) {
         // Validation
         if (logoFile.size > 2 * 1024 * 1024) {
           alert("File size must be less than 2MB");
           setLoading(false);
           return;
         }
-        
+
         if (!logoFile.type.startsWith('image/')) {
           alert("Only image files are allowed");
           setLoading(false);
@@ -133,16 +139,16 @@ export default function AdminPage() {
 
         if (uploadError) {
           console.error("Upload error:", uploadError);
-          
+
           // Check for missing bucket error OR RLS Policy violation
           if (
-            uploadError.message.includes("Bucket not found") || 
-            (uploadError as any).statusCode === "404" || 
+            uploadError.message.includes("Bucket not found") ||
+            (uploadError as any).statusCode === "404" ||
             (uploadError as any).error === "Bucket not found" ||
             uploadError.message.includes("violates row-level security policy")
           ) {
             alert("⚠️ STORAGE SETUP REQUIRED\n\nThe 'logos' bucket is missing or restricted.\n\nPLEASE GO TO SUPABASE DASHBOARD -> STORAGE:\n1. Create a new bucket named 'logos'\n2. Toggle 'Public Bucket' to ON during creation.\n3. (If already created) Go to 'Policies' tab -> Add Policy -> 'Full Access' for all users.\n\nThen try again.");
-          } 
+          }
           else {
              alert(`Upload failed: ${uploadError.message}`);
           }

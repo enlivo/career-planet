@@ -6,10 +6,10 @@ import CTASection from "@/components/CTASection";
 import JobApplicationModal from "@/components/JobApplicationModal";
 import { createClient } from "@supabase/supabase-js";
 
-// Initialize Supabase Client
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY || "";
-const supabase = createClient(supabaseUrl, supabaseKey);
+// Initialize Supabase Client (may be null at build time / when env vars are absent)
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY;
+const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 
 interface Job {
   id: number;
@@ -77,6 +77,8 @@ export default function JobsContent() {
 
   useEffect(() => {
     fetchJobs();
+
+    if (!supabase) return;
 
     // Real-time subscription
     const channel = supabase
