@@ -21,8 +21,8 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "RecruitmentService",
   "name": "Career Planet",
-  "url": "https://careerplanet.com",
-  "logo": "https://careerplanet.com/logo/careerplanet-logo.png",
+  "url": "https://careerplanet.co",
+  "logo": "https://careerplanet.co/logo/careerplanet-logo.png",
   "description": "Specialized Recruitment for Insurance & Banking Sector",
   "address": {
     "@type": "PostalAddress",

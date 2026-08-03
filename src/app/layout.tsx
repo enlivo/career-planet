@@ -17,7 +17,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.SITE_URL || "https://careerplanet.com"),
+  metadataBase: new URL(process.env.SITE_URL || "https://careerplanet.co"),
   title: {
     default: "Career Planet - Your Career Growth Partner",
     template: "%s | Career Planet",
