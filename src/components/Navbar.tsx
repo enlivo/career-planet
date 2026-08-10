@@ -82,8 +82,16 @@ export default function Navbar() {
   const hamburgerClass = isGlass ? "text-white" : "text-maroon";
 
   return (
-    // Fixed, edge-to-edge bar that overlays the hero — no rounded pill, no
-    // shadow, no wrapping padding container like the old floating-pill nav.
+    // Fragment, not a single wrapping element: the mobile menu overlay below
+    // must be a SIBLING of <header>, not a child of it. <header> carries a
+    // backdrop-filter when glass, and any element with an active filter/
+    // backdrop-filter becomes a new containing block for fixed-position
+    // descendants — a fixed child would then size itself against the
+    // header's own ~76px box instead of the viewport, instead of covering
+    // the full screen. That was the actual bug: the overlay wasn't really
+    // full-screen, so hero content outside its (wrongly small) box stayed
+    // visible and clickable underneath it.
+    <>
     <header
       className="fixed top-0 inset-x-0 z-50 border-b transition-[background-color,border-color] duration-300"
       style={
@@ -156,9 +164,17 @@ export default function Navbar() {
         </button>
 
       </nav>
+    </header>
 
-      {/* Mobile Menu Overlay — always solid white regardless of nav state above,
-          so its links stay legible no matter what's behind the header */}
+      {/* Mobile Menu Overlay — a sibling of <header>, not a child (see the
+          comment above the Fragment for why that matters). Solid opaque
+          white — dark maroon/ink text is what's used inside it, so white is
+          the correct pairing here, not the desktop nav's dark glass; no
+          backdrop-filter or transparency at all, unlike the header above.
+          Covers the full viewport (fixed inset-0) at z-[60], above the
+          header's z-50, and being fully opaque it naturally blocks all
+          clicks/taps to the hero content behind it — nothing further is
+          needed for that. */}
       {isMenuOpen && (
         <div className="fixed inset-0 bg-white z-[60] flex flex-col p-6 animate-in slide-in-from-right duration-300">
             <div className="flex items-center justify-between mb-12">
@@ -204,6 +220,6 @@ export default function Navbar() {
             </div>
         </div>
       )}
-    </header>
+    </>
   );
 }
