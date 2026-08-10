@@ -81,6 +81,7 @@ export const metadata: Metadata = {
 };
 
 import LayoutWrapper from "@/components/LayoutWrapper";
+import BackgroundTexture from "@/components/BackgroundTexture";
 import { Analytics } from "@vercel/analytics/next";
 
 export default function RootLayout({
@@ -94,6 +95,7 @@ export default function RootLayout({
         suppressHydrationWarning
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        <BackgroundTexture />
         <LayoutWrapper>
           {children}
         </LayoutWrapper>

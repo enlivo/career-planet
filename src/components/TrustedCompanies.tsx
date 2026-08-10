@@ -1,40 +1,70 @@
 import React from "react";
 
+// Real logo files can be dropped in per company later — swap `logo: null`
+// for a path and LogoItem below will render the <img> instead of the
+// wordmark text, no markup restructuring needed.
+const COMPANIES: { name: string; logo: string | null }[] = [
+  { name: "Canara HSBC Life Insurance", logo: null },
+  { name: "Aditya Birla Capital", logo: null },
+  { name: "ICICI Prudential", logo: null },
+  { name: "Future Generali", logo: null },
+];
+
+function LogoItem({ company }: { company: { name: string; logo: string | null } }) {
+  return (
+    <div className="flex items-center justify-center shrink-0 px-8 md:px-12">
+      {company.logo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={company.logo} alt={company.name} className="h-8 md:h-9 w-auto object-contain" />
+      ) : (
+        <span className="whitespace-nowrap text-[15px] md:text-[17px] font-bold tracking-tight text-muted">
+          {company.name}
+        </span>
+      )}
+    </div>
+  );
+}
+
 export default function TrustedCompanies() {
-  const companies = [
-    "HDFC Life",
-    "SBI Life",
-    "Bajaj Allianz",
-    "Muthoot Finance",
-    "Tata Capital"
-  ];
+  // Duplicated once so the CSS translateX(-50%) loop has no visible seam —
+  // by the time the first set has scrolled fully offscreen, the second
+  // (identical) set is exactly back where the first one started.
+  const track = [...COMPANIES, ...COMPANIES];
 
   return (
-    <section className="w-full bg-white py-14">
-      <div className="max-w-[1600px] mx-auto px-6 md:px-16 flex flex-col md:flex-row items-center gap-8 md:gap-14">
-        
-        {/* Left Side: Professional Context */}
-        <div className="flex-shrink-0">
-          <p className="text-[14px] md:text-[15px] font-bold text-[#1A1A1A] leading-tight tracking-tight text-center md:text-left">
-            Strategic recruitment partners <br className="hidden md:block" /> 
-            for India's financial leaders
-          </p>
+    <section className="w-full bg-white py-14 md:py-20">
+      <div className="max-w-[1600px] mx-auto px-6 md:px-16">
+
+        {/* Eyebrow */}
+        <div className="flex items-center justify-center gap-2 mb-8 md:mb-10">
+          <span className="w-1.5 h-1.5 rounded-full bg-gold" />
+          <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-gold">
+            Trusted by leading institutions
+          </span>
         </div>
 
-        {/* The Signature Horizontal Divider - Exactly as per reference */}
-        <div className="hidden md:block w-20 h-[1px] bg-gray-200"></div>
-
-        {/* Partner Branding Strip */}
-        <div className="flex flex-wrap items-center justify-center md:justify-between flex-grow gap-x-12 gap-y-10">
-          {companies.map((company, index) => (
-            <span 
-              key={index}
-              className="text-[18px] md:text-[21px] font-bold text-[#1A1A1A] opacity-30 hover:opacity-100 transition-all duration-500 cursor-default tracking-tighter"
-            >
-              {/* Modern lowercase branding style for a 'logo' feel */}
-              {company.toLowerCase().replace(/\s+/g, '')}
-            </span>
+        {/* Static row — shown only when the visitor prefers reduced motion */}
+        <div className="hidden motion-reduce:flex items-center justify-center flex-wrap gap-x-12 gap-y-6">
+          {COMPANIES.map((company) => (
+            <LogoItem key={company.name} company={company} />
           ))}
+        </div>
+
+        {/* Animated marquee — edge fade mask via CSS mask-image, paused on
+            hover (.marquee-container:hover in globals.css), hidden entirely
+            under prefers-reduced-motion in favor of the static row above */}
+        <div
+          className="marquee-container motion-reduce:hidden relative overflow-hidden"
+          style={{
+            maskImage: "linear-gradient(to right, transparent, black 10%, black 90%, transparent)",
+            WebkitMaskImage: "linear-gradient(to right, transparent, black 10%, black 90%, transparent)",
+          }}
+        >
+          <div className="marquee-track flex w-max">
+            {track.map((company, i) => (
+              <LogoItem key={`${company.name}-${i}`} company={company} />
+            ))}
+          </div>
         </div>
 
       </div>

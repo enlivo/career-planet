@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Hero from "@/components/Hero";
 import CompanyTagline from "@/components/CompanyTagline";
 import TrustedCompanies from "@/components/TrustedCompanies";
-import WhoWeAre from "@/components/WhoWeAre";
 import Vision from "@/components/Vision";
 import WhoWeServe from "@/components/WhoWeServe";
 import CurrentOpportunities from "@/components/CurrentOpportunities";
+import StandOut from "@/components/StandOut";
 import CTASection from "@/components/CTASection";
 
 export const metadata: Metadata = {
@@ -47,13 +47,13 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Hero />
+      <TrustedCompanies />
       <CompanyTagline />
-      {/* <TrustedCompanies /> */}
-      <WhoWeAre />
       <Vision />
       {/* New Sections */}
       {/* <WhoWeServe /> */}
       <CurrentOpportunities />
+      <StandOut />
       <CTASection />
     </main>
   );

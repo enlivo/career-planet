@@ -5,6 +5,7 @@ import { Search, MapPin, Briefcase, Clock, IndianRupee, ArrowUpRight, Filter, Ch
 import CTASection from "@/components/CTASection";
 import JobApplicationModal from "@/components/JobApplicationModal";
 import { createClient } from "@supabase/supabase-js";
+import { FALLBACK_JOBS } from "@/lib/fallbackJobs";
 
 // Initialize Supabase Client (may be null at build time / when env vars are absent)
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -23,6 +24,7 @@ interface Job {
   logoUrl?: string;
   createdAt: string;
   posted?: string;
+  isStaticFallback?: boolean; // true only for the hardcoded fallback listings
 }
 
 // Pastel colors for the cards
@@ -55,10 +57,13 @@ export default function JobsContent() {
       const res = await fetch("/api/jobs");
       if (res.ok) {
         const data = await res.json();
-        setJobs(data);
+        setJobs(data.length > 0 ? data : FALLBACK_JOBS);
+      } else {
+        setJobs(FALLBACK_JOBS);
       }
     } catch (error) {
       console.error("Error fetching jobs:", error);
+      setJobs(FALLBACK_JOBS);
     } finally {
       setLoading(false);
     }
@@ -253,18 +258,31 @@ export default function JobsContent() {
                         {/* BOTTOM SECTION: White Background */}
                         <div className="bg-white px-4 pb-2 pt-4 flex items-center justify-between">
                           <div>
-                            <p className="text-xl font-bold text-black">{job.salary}L</p>
+                            <p className="text-xl font-bold text-black">{job.salary}</p>
                             <div className="flex flex-col mt-1">
                                 <p className="text-xs font-medium text-gray-400">{job.location}</p>
                             </div>
                           </div>
                           
-                          <button 
-                            onClick={(e) => handleApply(e, job)}
-                            className="bg-black text-white px-6 py-3 rounded-[16px] text-sm font-bold hover:bg-gray-800 transition-colors"
-                          >
-                            Apply Now
-                          </button>
+                          {job.isStaticFallback ? (
+                            // TEMPORARY static fallback listing — routed to a
+                            // mailto link instead of the real apply flow,
+                            // which would try to write an Application row
+                            // against a jobId that doesn't actually exist.
+                            <a
+                              href={`mailto:contact@careerplanet.co?subject=${encodeURIComponent(`Application for ${job.title}`)}`}
+                              className="bg-black text-white px-6 py-3 rounded-[16px] text-sm font-bold hover:bg-gray-800 transition-colors inline-block text-center"
+                            >
+                              Contact Us to Apply
+                            </a>
+                          ) : (
+                            <button
+                              onClick={(e) => handleApply(e, job)}
+                              className="bg-black text-white px-6 py-3 rounded-[16px] text-sm font-bold hover:bg-gray-800 transition-colors"
+                            >
+                              Apply Now
+                            </button>
+                          )}
                         </div>
 
                       </div>

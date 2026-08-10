@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { MessageCircle, Send, Mail, Phone, ArrowRight, Building2, User, Globe } from "lucide-react";
+import WhoWeAre from "@/components/WhoWeAre";
 import CTASection from "@/components/CTASection";
 
 export default function CompaniesContent() {
@@ -233,14 +234,14 @@ export default function CompaniesContent() {
                             ></textarea>
                         </div>
 
-                        {/* Refined Black Button */}
-                        <button 
+                        {/* Primary Button: maroon bg, gold text */}
+                        <button
                             type="submit"
                             disabled={isSubmitting}
-                            className={`w-full bg-[#EFFF5E] text-black text-sm font-semibold py-5 rounded-[24px] hover:scale-[1.02] transition-all duration-300 flex items-center justify-center gap-3 group mt-6 shadow-xl shadow-[#EFFF5E]/20 ${isSubmitting ? 'opacity-70 cursor-not-allowed' : ''}`}
+                            className={`w-full bg-maroon text-gold text-sm font-semibold py-5 rounded-[24px] hover:bg-maroon-dark hover:scale-[1.02] transition-all duration-300 flex items-center justify-center gap-3 group mt-6 shadow-xl shadow-maroon/20 ${isSubmitting ? 'opacity-70 cursor-not-allowed' : ''}`}
                         >
                             <span>{isSubmitting ? 'Sending...' : 'Submit Request'}</span>
-                            <div className="w-6 h-6 rounded-full bg-black/10 flex items-center justify-center group-hover:bg-black/20 transition-colors duration-300">
+                            <div className="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-white/20 transition-colors duration-300">
                                 <Send className="w-3 h-3 -ml-0.5 mt-0.5" />
                             </div>
                         </button>
@@ -252,10 +253,16 @@ export default function CompaniesContent() {
 
         </div>
       </div>
+
+      {/* Folded in from the old homepage "Our Services" anchor so it isn't a dead nav item */}
+      <div className="mt-20">
+        <WhoWeAre />
+      </div>
+
       <div className="mt-20">
          <CTASection />
       </div>
-      
+
     </div>
   );
 }

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Bookmark, ArrowUpRight } from "lucide-react";
 import JobApplicationModal from "./JobApplicationModal";
+import { FALLBACK_JOBS } from "@/lib/fallbackJobs";
 
 interface Job {
   id: number;
@@ -13,11 +14,12 @@ interface Job {
   type: string;
   salary: string;
   experience: string;
-  logoUrl?: string; 
+  logoUrl?: string;
   active: boolean;
   posted?: string; // Optional field from schema
   tags: string[];
   createdAt: string; // From API it will be string ISO date
+  isStaticFallback?: boolean; // true only for the hardcoded fallback listings
 }
 
 // Pastel colors for the cards
@@ -60,10 +62,13 @@ export default function CurrentOpportunities() {
         const res = await fetch("/api/jobs");
         if (res.ok) {
           const data = await res.json();
-          setJobs(data.slice(0, 6));
+          setJobs(data.length > 0 ? data.slice(0, 6) : FALLBACK_JOBS);
+        } else {
+          setJobs(FALLBACK_JOBS);
         }
       } catch (error) {
         console.error("Failed to fetch jobs:", error);
+        setJobs(FALLBACK_JOBS);
       } finally {
         setLoading(false);
       }
@@ -172,12 +177,25 @@ export default function CurrentOpportunities() {
                     </div>
                   </div>
                   
-                  <button 
-                    onClick={(e) => handleApply(e, job)}
-                    className="bg-black text-white px-6 py-3 rounded-[16px] text-sm font-bold hover:bg-gray-800 transition-colors"
-                  >
-                    Apply Now
-                  </button>
+                  {job.isStaticFallback ? (
+                    // TEMPORARY static fallback listing — routed to a mailto
+                    // link instead of the real apply flow, which would try
+                    // to write an Application row against a jobId that
+                    // doesn't actually exist in the database.
+                    <a
+                      href={`mailto:contact@careerplanet.co?subject=${encodeURIComponent(`Application for ${job.title}`)}`}
+                      className="bg-black text-white px-6 py-3 rounded-[16px] text-sm font-bold hover:bg-gray-800 transition-colors inline-block text-center"
+                    >
+                      Contact Us to Apply
+                    </a>
+                  ) : (
+                    <button
+                      onClick={(e) => handleApply(e, job)}
+                      className="bg-black text-white px-6 py-3 rounded-[16px] text-sm font-bold hover:bg-gray-800 transition-colors"
+                    >
+                      Apply Now
+                    </button>
+                  )}
                 </div>
 
               </div>

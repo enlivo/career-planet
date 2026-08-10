@@ -25,7 +25,7 @@ export default function Vision() {
           {/* Label: Future Focus */}
           <div className="flex items-center gap-6 mb-8">
             <div className="h-[1px] w-10 bg-white/20"></div>
-            <span className="text-[10px] md:text-[11px] uppercase tracking-[0.5em] font-medium text-[#EFFF5E] whitespace-nowrap">
+            <span className="text-[10px] md:text-[11px] uppercase tracking-[0.5em] font-medium text-gold whitespace-nowrap">
               Future Focus
             </span>
             <div className="h-[1px] w-10 bg-white/20"></div>
@@ -38,9 +38,9 @@ export default function Vision() {
 
           {/* Manifesto: Medium Weight with Hire-Talent Green accent */}
           <p className="text-[20px] sm:text-[28px] md:text-[34px] lg:text-[38px] font-medium text-white leading-[1.3] tracking-tight max-w-4xl mx-auto">
-            "To drive <span className="text-[#EFFF5E]">upward growth</span> through 
+            "To drive <span className="text-gold">upward growth</span> through 
             innovative solutions and domain-expert talent, becoming the most 
-            <span className="text-[#EFFF5E] ml-2">valued partner</span> for every client we serve."
+            <span className="text-gold ml-2">valued partner</span> for every client we serve."
           </p>
           
           {/* Footer Signature */}
